@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <title>Dino Anomali</title>
+        <link rel="icon" type="image/png" href="logo2.png">
+        <style>
+            body {
+                margin: 0;
+                overflow: hidden;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 100vw;
+                height: 100vh;
+                background-color: #000;
+            }
+            canvas {
+                width: 100vw;
+                height: auto;
+                max-height: 100 vh;
+                aspect-ratio: 800 / 300;
+                background-color: #000;
+                display: block;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="gameCanvas" width="800" height="300"></canvas>
+        <script src="game.js"></script>
+    </body>
+</html>
