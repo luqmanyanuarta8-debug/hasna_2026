@@ -177,32 +177,102 @@ function playMenuBgm() {
     }).catch(() => {});
 }
 
-// 4. Kontrol Keyboard
+// 4. Kontrol Keyboard & Sentuh (HP)
+function handleAction() {
+    if (!isStarted && !showRules) {
+        showRules = true;
+        playMenuBgm(); // mulai musik menu pas masuk aturan power-up
+    } else if (showRules) {
+        showRules = false;
+        isStarted = true;
+        resetGame();
+    } else if (isGameOver) {
+        resetGame();
+    } else if (dino.isGrounded && !dino.isDucking) {
+        dino.vy = dino.jumpPower;
+        dino.isGrounded = false;
+        playSfx(sfx.jump);
+    }
+}
+
+function startDuck() {
+    if (isStarted && thunderTimer <= 0 && dino.isGrounded && !isGameOver) {
+        dino.isDucking = true;
+        dino.height = dino.duckHeight;
+        dino.y = groundY - dino.height;
+    }
+}
+
+function endDuck() {
+    if (dino.isDucking) {
+        dino.isDucking = false;
+        dino.height = dino.normalHeight;
+        dino.y = groundY - dino.height;
+    }
+}
+
 window.addEventListener('keydown', (e) => {
     if (e.code === 'Space' || e.code === 'ArrowUp') {
         e.preventDefault();
         if (e.repeat && (!isStarted || isGameOver)) return;
-
-        if (!isStarted && !showRules) {
-            showRules = true;
-            playMenuBgm(); // mulai bunyi persis pas masuk aturan power-up
-        } else if (showRules) {
-            showRules = false;
-            isStarted = true;
-            resetGame(); // otomatis stop bgmMenu & nyalain bgm1
-        } else if (isGameOver) {
-            resetGame();
-        } else if (dino.isGrounded && !dino.isDucking) {
-            dino.vy = dino.jumpPower;
-            dino.isGrounded = false;
-            playSfx(sfx.jump);
-        }
+        handleAction();
     }
     if (e.code === 'ArrowDown') {
-        if (isStarted && thunderTimer <= 0 && dino.isGrounded && !isGameOver) {
-            dino.isDucking = true;
-            dino.height = dino.duckHeight;
-            dino.y = groundY - dino.height;
+        startDuck();
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowDown') {
+        endDuck();
+    }
+});
+
+// Kontrol Sentuh Layar (tanpa tombol & tanpa CSS)
+document.body.style.touchAction = 'none';
+canvas.style.touchAction = 'none';
+
+let menuTap = false;
+let duckTouchId = null;
+
+window.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (!isStarted || isGameOver) {
+        menuTap = true; // diproses pas jari lepas biar audio aman di browser HP
+        return;
+    }
+    for (const t of e.changedTouches) {
+        if (t.clientX < window.innerWidth / 2) {
+            duckTouchId = t.identifier;
+            startDuck();
+        } else {
+            handleAction();
+        }
+    }
+}, { passive: false });
+
+window.addEventListener('touchend', (e) => {
+    if (menuTap) {
+        menuTap = false;
+        if (!isStarted || isGameOver) {
+            handleAction();
+            return;
+        }
+    }
+    for (const t of e.changedTouches) {
+        if (t.identifier === duckTouchId) {
+            duckTouchId = null;
+            endDuck();
+        }
+    }
+});
+
+window.addEventListener('touchcancel', (e) => {
+    menuTap = false;
+    for (const t of e.changedTouches) {
+        if (t.identifier === duckTouchId) {
+            duckTouchId = null;
+            endDuck();
         }
     }
 });
